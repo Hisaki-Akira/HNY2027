@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #111b30;   /* 時間: 主な背景と文字 */
+  --color-ink: #07090e;    /* 籤の間 */
+  --color-paper: #efebe1;  /* 書く場所 */
+  --color-gold: #b59a62;   /* 新年と地平線 */
+  --color-silver: #a9b0bd; /* 旧年と補足 */
+  --font-display: "Bodoni Moda", "Shippori Mincho", serif;
+  --font-mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --font-sans: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--color-ink); overflow-x: hidden; }
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+
+@utility shell { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: clamp(1.25rem, 5vw, 4rem); }
+@utility action { min-height: 2.75rem; border-bottom: 1px solid currentColor; padding-inline: .25rem; font-family: var(--font-mincho); font-size: 1.125rem; letter-spacing: .08em; cursor: pointer; &:disabled { opacity: .35; cursor: default; } }
+@utility tategaki { writing-mode: vertical-rl; }
+
+.count-cell:nth-child(even) { border-left: 1px solid color-mix(in srgb, var(--color-paper) 20%, transparent); padding-left: 1rem; }
+@media (min-width: 48rem) { .count-cell + .count-cell { border-left: 1px solid color-mix(in srgb, var(--color-paper) 20%, transparent); padding-left: 1.25rem; } }
+
+.sunrise { opacity: 0; transform: translateY(190px); clip-path: inset(-100% -100% 190px -100%); }
+[data-phase="after"] .sunrise, [data-phase="transition"] .sunrise {
+  opacity: .8; transform: none; clip-path: inset(-100% -100% 0 -100%);
+}
+[data-phase="transition"] .sunrise { transition: transform 2.8s 3.2s cubic-bezier(.2,.7,.2,1), clip-path 2.8s 3.2s cubic-bezier(.2,.7,.2,1), opacity 1.2s 3.2s; }
+
+.reveal { animation: reveal 1.4s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes reveal { from { opacity: 0; transform: translateY(1.25rem); } }
+.shake { transform-origin: 100px 180px; animation: shake .36s ease-in-out 4; }
+@keyframes shake { 25% { transform: rotate(-11deg) translateY(-6px); } 75% { transform: rotate(11deg); } }
+.stick { transform: translateY(70px); }
+.stick-out { transform: none; transition: transform .35s 1.35s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,21 @@
+rules_version = '2';
+// 注意: 既存プロジェクトでは全体を上書きせず、resolutions2027 のブロックを追記すること。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /resolutions2027/{postId} {
+      allow read: if request.query.limit == null || request.query.limit <= 200;
+
+      // 1ユーザー(匿名認証)につき {uid}_1 と {uid}_2 の2件だけ作成できる
+      allow create: if request.auth != null
+        && postId in [request.auth.uid + '_1', request.auth.uid + '_2']
+        && request.resource.data.keys().hasOnly(['text', 'createdAt'])
+        && request.resource.data.keys().hasAll(['text', 'createdAt'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 140
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+  }
+}
